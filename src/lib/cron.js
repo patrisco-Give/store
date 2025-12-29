@@ -1,16 +1,22 @@
 import cron from "cron";
+import http from "http";
 import https from "https";
 
 const job = new cron.CronJob("*/14 * * * *", function () {
-  https
-    .get(process.env.API_URL, (res) => {
-      if (res.statusCode === 200) console.log("GET request sent successfully");
-      else console.log("GET request failed", res.statusCode);
-    })
-    .on("error", (e) => console.error("Error while sending request", e));
+  const url = process.env.API_URL;
+  if (!url) return console.error("API_URL is not defined in .env");
+
+  // Choose protocol based on the URL string
+  const client = url.startsWith("https") ? https : http;
+
+  client.get(url, (res) => {
+    if (res.statusCode === 200) console.log("Cron: GET request successful");
+    else console.log("Cron: GET request failed", res.statusCode);
+  }).on("error", (e) => console.error("Cron Error:", e.message));
 });
 
 export default job;
+
 
 // CRON JOB EXPLANATION:
 // Cron jobs are scheduled tasks that run periodically at fixed intervals

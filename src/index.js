@@ -13,7 +13,7 @@ import educationRoutes from "./routes/educationRoutes.js";
 import { connectDB } from "./lib/db.js";
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 5000;
 
 // Start cron job
 job.start();
@@ -34,11 +34,11 @@ app.use("/api/education", educationRoutes);
 // Connect DB and start server
 connectDB()
   .then(() => {
-    // Remove app.listen for Vercel compatibility
+    app.listen(PORT, () => {
+      console.log(`✅ Server running on http://localhost:${PORT}`);
+    });
   })
   .catch((err) => {
     console.error("❌ Failed to connect to DB:", err.message);
-    // Remove process.exit for Vercel compatibility
+    process.exit(1);
   });
-// Export the Express app for Vercel
-export default app;
